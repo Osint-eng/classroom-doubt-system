@@ -7,6 +7,12 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+let onUnauthorized = null;
+
+export function setUnauthorizedHandler(handler) {
+  onUnauthorized = handler;
+}
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
@@ -14,6 +20,25 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const url = error.config?.url || '';
+    const isAuthAttempt = url.includes('/api/auth/login') || url.includes('/api/auth/register');
+
+    if (status === 401 && !isAuthAttempt) {
+      localStorage.removeItem('token');
+      if (onUnauthorized) {
+        onUnauthorized();
+      } else if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
+        window.location.assign('/login');
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 export const auth = {
   register: (data) => api.post('/api/auth/register', data),

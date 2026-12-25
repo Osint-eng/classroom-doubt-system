@@ -22,6 +22,7 @@ export default function QuestionList() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setError('');
     const params = {};
     if (subject && subject !== 'All') params.subject = subject;
     if (search.trim()) params.search = search.trim();
@@ -80,16 +81,17 @@ export default function QuestionList() {
         />
       </div>
 
-      {loading && <div className="loading">Loading questions…</div>}
+      {loading && <div className="list-state loading">Loading questions…</div>}
       {error && <div className="form-error">{error}</div>}
 
       {!loading && !error && items.length === 0 && (
-        <div className="empty">
-          No questions yet.
-          {user?.role === 'student' && (
+        <div className="list-state empty">
+          {subject !== 'All' || search.trim() ? (
+            'No questions match your filter.'
+          ) : (
             <>
-              {' '}
-              <Link to="/ask">Ask the first one</Link>
+              No questions yet.
+              {user?.role === 'student' && <Link to="/ask">Ask the first one</Link>}
             </>
           )}
         </div>

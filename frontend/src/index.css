@@ -395,8 +395,34 @@ button { cursor: pointer; border: none; background: none; }
 }
 .vote-btn:hover { background: var(--surface-raised); color: var(--text); }
 
-.empty { text-align: center; padding: 48px 24px; color: var(--text-secondary); font-size: 14px; }
-.loading { text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px; }
+.user-rep {
+  padding-left: 8px;
+  border-left: 1px solid var(--border-strong);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.empty,
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  min-height: 160px;
+  padding: 32px 24px;
+  font-size: 14px;
+}
+.empty { color: var(--text-secondary); }
+.loading { color: var(--text-muted); }
+.loading-screen { min-height: 100vh; }
+.list-state {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
 
 .ask-card {
   background: var(--surface);
@@ -410,6 +436,7 @@ button { cursor: pointer; border: none; background: none; }
 
 @media (max-width: 600px) {
   .header-inner { height: 52px; }
+  .user-rep { display: none; }
   .page-header { flex-direction: column; align-items: stretch; }
   .question-row { grid-template-columns: 44px 1fr; padding: 14px 16px; }
   .main { padding: 16px 14px 40px; }

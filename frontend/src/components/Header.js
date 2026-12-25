@@ -38,9 +38,15 @@ export default function Header() {
             </NavLink>
           )}
 
-          <div className="user-chip" title={`${user?.name} · ${user?.role}`}>
+          <div
+            className="user-chip"
+            title={`${user?.name} · ${user?.role}${typeof user?.reputation === 'number' ? ` · ${user.reputation} rep` : ''}`}
+          >
             <span className="avatar">{initials}</span>
             <span>{user?.name?.split(' ')[0]}</span>
+            {typeof user?.reputation === 'number' && (
+              <span className="user-rep">{user.reputation} rep</span>
+            )}
           </div>
 
           <button type="button" className="btn btn-ghost btn-sm" onClick={handleLogout}>

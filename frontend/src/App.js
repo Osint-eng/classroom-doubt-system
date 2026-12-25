@@ -10,7 +10,7 @@ import AskQuestion from './pages/AskQuestion';
 
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="loading">Loading…</div>;
+  if (loading) return <div className="loading loading-screen">Loading…</div>;
   if (!user) return <Navigate to="/login" replace />;
   return children;
 }
@@ -19,7 +19,7 @@ export default function App() {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <div className="loading">Loading…</div>;
+    return <div className="loading loading-screen">Loading…</div>;
   }
 
   return (
@@ -42,9 +42,13 @@ export default function App() {
           path="/ask"
           element={
             <PrivateRoute>
-              <main className="main">
-                <AskQuestion />
-              </main>
+              {user?.role === 'student' ? (
+                <main className="main">
+                  <AskQuestion />
+                </main>
+              ) : (
+                <Navigate to="/" replace />
+              )}
             </PrivateRoute>
           }
         />

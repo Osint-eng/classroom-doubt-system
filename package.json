@@ -1,10 +1,21 @@
 {
+  "name": "classroom-doubt-system",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "build:frontend": "cd frontend && CI=false ../node_modules/.bin/react-scripts build",
+    "build": "cd frontend && CI=false ../node_modules/.bin/react-scripts build",
+    "dev": "node server.js",
+    "start": "node server.js",
+    "lint": "node --check server.js"
+  },
   "dependencies": {
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.1",
-    "axios": "^1.15.0",
-    "react-router-dom": "^7.14.0",
-    "react-scripts": "^5.0.1"
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3"
   }
 }

@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { questions as questionsApi } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 const SUBJECTS = ['Math', 'Physics', 'Chemistry', 'Biology', 'CS', 'Other'];
 
 export default function AskQuestion() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -12,6 +14,10 @@ export default function AskQuestion() {
   const [tags, setTags] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  if (user && user.role !== 'student') {
+    return <Navigate to="/" replace />;
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();

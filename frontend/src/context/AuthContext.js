@@ -1,11 +1,16 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { auth as authApi } from '../services/api';
+import { auth as authApi, setUnauthorizedHandler } from '../services/api';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => setUser(null));
+    return () => setUnauthorizedHandler(null);
+  }, []);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -42,8 +47,16 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const refreshUser = () => {
+    if (!localStorage.getItem('token')) return;
+    authApi
+      .me()
+      .then((res) => setUser(res.data))
+      .catch(() => {});
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

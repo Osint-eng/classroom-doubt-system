@@ -15,7 +15,7 @@ function formatDate(iso) {
 
 export default function QuestionDetail() {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [question, setQuestion] = useState(null);
   const [answers, setAnswers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,11 +23,12 @@ export default function QuestionDetail() {
   const [reply, setReply] = useState('');
   const [posting, setPosting] = useState(false);
 
-  const load = () => {
-    setLoading(true);
+  const load = (showSpinner = false) => {
+    if (showSpinner) setLoading(true);
     questionsApi
       .get(id)
       .then((res) => {
+        setError('');
         if (res.data.question) {
           setQuestion(res.data.question);
           setAnswers(res.data.answers || []);
@@ -37,22 +38,28 @@ export default function QuestionDetail() {
         }
       })
       .catch((err) => setError(err.response?.data?.message || 'Question not found'))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (showSpinner) setLoading(false);
+      });
   };
 
   useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setQuestion(null);
+    setAnswers([]);
+    setError('');
+    load(true);
   }, [id]);
 
   const handleReply = async (e) => {
     e.preventDefault();
     if (!reply.trim()) return;
+    setError('');
     setPosting(true);
     try {
       await answersApi.create(id, reply.trim());
       setReply('');
-      load();
+      load(false);
+      refreshUser();
     } catch (err) {
       setError(err.response?.data?.message || 'Could not post answer');
     } finally {
@@ -61,27 +68,31 @@ export default function QuestionDetail() {
   };
 
   const handleVote = async (answerId, vote_type) => {
+    setError('');
     try {
       await answersApi.vote(answerId, vote_type);
-      load();
+      load(false);
+      refreshUser();
     } catch (err) {
-      // silent
+      setError(err.response?.data?.message || 'Could not record vote');
     }
   };
 
   const handleAccept = async (answerId) => {
+    setError('');
     try {
       await answersApi.accept(answerId);
-      load();
+      load(false);
+      refreshUser();
     } catch (err) {
       setError(err.response?.data?.message || 'Could not accept answer');
     }
   };
 
-  if (loading) return <div className="loading">Loading…</div>;
+  if (loading) return <div className="list-state loading">Loading question…</div>;
   if (error && !question) {
     return (
-      <div className="empty">
+      <div className="list-state empty">
         {error}. <Link to="/">Back to questions</Link>
       </div>
     );
@@ -121,8 +132,8 @@ export default function QuestionDetail() {
         </h2>
 
         {answers.length === 0 && (
-          <div className="empty" style={{ padding: '24px 0' }}>
-            No answers yet. Be the first to help.
+          <div className="empty" style={{ minHeight: 80, padding: '16px 0' }}>
+            No answers yet.
           </div>
         )}
 

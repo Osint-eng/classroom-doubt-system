@@ -1,31 +1,31 @@
 services:
-  # Backend API Service
+  # Backend API Service (Flask + Gunicorn)
   - type: web
     name: classroom-doubt-backend
     runtime: python
     repo: https://github.com/Osint-eng/classroom-doubt-system
     buildCommand: pip install -r backend/requirements.txt
-    startCommand: cd backend && gunicorn app:app
+    startCommand: cd backend && gunicorn app:app --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/health
     envVars:
       - key: MONGO_URI
-        fromDatabase:
-          name: classroom-doubt-db
-          property: connectionString
+        sync: false # Set to your MongoDB Atlas URI or hosted MongoDB connection string
       - key: JWT_SECRET
         generateValue: true
-      - key: PORT
-        value: 10000
+      - key: FRONTEND_ORIGIN
+        sync: false # Set to your Render static site URL (e.g. https://classroom-doubt-frontend.onrender.com)
 
-  # Frontend Static Site
-  - type: static
+  # Frontend Static Site (Create React App)
+  - type: web
     name: classroom-doubt-frontend
     runtime: static
+    repo: https://github.com/Osint-eng/classroom-doubt-system
     buildCommand: cd frontend && npm install && npm run build
-    staticPublishPath: ./frontend/build
+    staticPublishPath: frontend/build
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
     envVars:
       - key: REACT_APP_API_URL
-        value: https://classroom-doubt-backend.onrender.com
-
-databases:
-  - name: classroom-doubt-db
-    plan: free
+        sync: false # Set to your public backend URL, then redeploy frontend so CRA bakes it into the build
